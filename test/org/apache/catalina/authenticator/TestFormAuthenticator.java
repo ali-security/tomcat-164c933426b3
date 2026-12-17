@@ -31,6 +31,7 @@ import org.junit.Test;
 
 import org.apache.catalina.Context;
 import org.apache.catalina.Valve;
+import org.apache.catalina.session.StandardSession;
 import org.apache.catalina.startup.SimpleHttpClient;
 import org.apache.catalina.startup.TesterMapRealm;
 import org.apache.catalina.startup.TesterServlet;
@@ -96,6 +97,25 @@ public class TestFormAuthenticator extends TomcatBaseTest {
     private static final long TIMEOUT_DELAY_MSECS = ((SHORT_SESSION_TIMEOUT_SECS + 10) * 1000);
 
     private FormAuthClient client;
+
+    @Test
+    public void testSavedRequestUrlNoProtocolRelativeRedirect() {
+        doTestSavedRequestUrl("//evil.example.com/path", null, "/evil.example.com/path");
+        doTestSavedRequestUrl("///evil.example.com/path", "a=b", "/evil.example.com/path?a=b");
+        doTestSavedRequestUrl("/\\evil.example.com/path", null, "/evil.example.com/path");
+        doTestSavedRequestUrl("/context/path", "a=b", "/context/path?a=b");
+    }
+
+
+    private void doTestSavedRequestUrl(String uri, String query, String expected) {
+        StandardSession session = new StandardSession(null);
+        SavedRequest saved = new SavedRequest();
+        saved.setRequestURI(uri);
+        saved.setQueryString(query);
+        session.setNote(Constants.FORM_REQUEST_NOTE, saved);
+        Assert.assertEquals(expected, new FormAuthenticator().savedRequestURL(session));
+    }
+
 
     // first, a set of tests where the server uses a cookie to carry
     // the current session ID during and after authentication, and
