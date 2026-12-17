@@ -247,6 +247,8 @@ public class TestHttp2UpgradeHandler extends Http2TestBase {
         enableHttp2(1);
         // Low header count limit so the requests below trigger a stream reset
         http2Protocol.setMaxHeaderCount(10);
+        // Do not let the resets count against the connection overhead budget
+        http2Protocol.setOverheadResetFactor(0);
 
         configureAndStartWebApplication();
         openClientConnection();
